@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>日本冬日旅程 2026</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="日本旅行">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/826/826070.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { background-color: #F2F0EB; color: #333333; font-family: 'Noto Sans TC', sans-serif; }
+        .serif { font-family: 'Zen Old Mincho', serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .muji-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 12px; }
+        .timeline-item { position: relative; padding-left: 24px; border-left: 1px solid #7F7872; margin-bottom: 24px; }
+        .timeline-dot { position: absolute; left: -5px; top: 0; width: 11px; height: 11px; background: #7F7872; border-radius: 50%; }
+        nav { background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); border-top: 1px solid #eee; }
+        .btn-muji { background-color: #7F7872; color: white; border-radius: 8px; transition: opacity 0.2s; }
+        .btn-muji:active { opacity: 0.8; }
+        .bought { opacity: 0.5; filter: grayscale(1); }
+    </style>
+</head>
+<body class="pb-28">
+
+    <header class="p-8 pt-16 bg-white border-b border-gray-100">
+        <h1 class="text-2xl serif font-bold tracking-widest">日本冬日紀行</h1>
+        <p class="text-[10px] text-stone-400 mt-2 uppercase tracking-[0.2em]">Kyoto • Takayama • Nagoya | 2026</p>
+    </header>
+
+    <main class="p-4">
+        <section id="plan" class="tab-content active">
+            <div class="muji-card bg-stone-800 text-white mb-8">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-[10px] tracking-widest opacity-60">FLIGHTS</span>
+                    <i class="fas fa-plane text-xs"></i>
+                </div>
+                <div class="text-xs space-y-2 leading-relaxed">
+                    <p><strong>去程：</strong>1/17 07:30 TPE (T1) → 11:00 KIX (VZ566)</p>
+                    <p><strong>回程：</strong>1/25 19:40 NGO → 22:15 TPE (IT207)</p>
+                    <p class="pt-2 border-t border-white/10 italic opacity-80">住宿：京都(1/17-20) / 高山(1/20-22) / 名古屋(1/22-25)</p>
+                </div>
+            </div>
+            
+            <div id="daily-itinerary"></div>
+        </section>
+
+        <section id="wallet" class="tab-content">
+            <h2 class="serif text-xl mb-6">匯率與預算</h2>
+            <div class="muji-card">
+                <p class="text-[10px] text-stone-400 mb-1">JPY 計算機 (支援算式如 500+1200)</p>
+                <input id="calc-in" type="text" placeholder="輸入金額..." class="w-full text-2xl border-b py-2 mb-3 focus:outline-none bg-transparent">
+                <div class="flex justify-between items-center">
+                    <div class="text-[10px] text-stone-400">匯率設定：<input id="rate" type="number" value="0.21" step="0.001" class="w-12 bg-transparent border-b"></div>
+                    <button onclick="calculate()" class="btn-muji px-6 py-2 text-sm">換算 TWD</button>
+                </div>
+                <div id="calc-out" class="text-2xl font-bold mt-4 text-red-900">NT$ 0</div>
+            </div>
+            
+            <div class="mt-8">
+                <h3 class="serif text-lg mb-4">消費紀錄</h3>
+                <div id="expense-list" class="space-y-2 text-sm"></div>
+            </div>
+        </section>
+
+        <section id="lists" class="tab-content">
+            <div class="muji-card mb-8">
+                <h3 class="serif font-bold text-lg mb-4 border-b pb-2"><i class="fas fa-pills mr-2 text-stone-400"></i>藥妝購買清單</h3>
+                <div class="space-y-4">
+                    <input id="drug-name" type="text" placeholder="名稱 (如：合利他命)" class="w-full border-b py-2 text-sm focus:outline-none bg-transparent">
+                    <div class="flex gap-2">
+                        <label class="flex-1 flex items-center justify-center border-2 border-dashed border-stone-200 rounded-lg py-2 cursor-pointer bg-stone-50">
+                            <i class="fas fa-camera text-stone-400 mr-2"></i>
+                            <span class="text-xs text-stone-400" id="drug-label">參考照</span>
+                            <input type="file" id="drug-file" accept="image/*" class="hidden" onchange="previewDrugImg(this)">
+                        </label>
+                        <button onclick="addDrug()" class="btn-muji px-6 text-sm font-bold">加入</button>
+                    </div>
+                </div>
+                <div id="drug-list" class="mt-6 space-y-3"></div>
+            </div>
+
+            <div class="muji-card">
+                <h3 class="serif font-bold text-lg mb-4 border-b pb-2"><i class="fas fa-sticky-note mr-2 text-stone-400"></i>個人備忘</h3>
+                <textarea id="memo-in" rows="3" class="w-full text-sm focus:outline-none bg-stone-50 p-3 rounded-lg" placeholder="輸入記事...網址會自動轉按鈕"></textarea>
+                <button onclick="addMemo()" class="w-full mt-3 btn-muji py-2 text-sm">儲存備忘</button>
+                <div id="memo-list" class="mt-4 space-y-2 text-sm"></div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 flex justify-around items-center py-4 px-4">
+        <button onclick="switchTab('plan')" class="nav-btn flex flex-col items-center text-stone-800" data-id="plan">
+            <i class="fas fa-calendar-day mb-1 text-lg"></i><span class="text-[9px] font-bold">PLAN</span>
+        </button>
+        <button onclick="switchTab('wallet')" class="nav-btn flex flex-col items-center text-stone-400" data-id="wallet">
+            <i class="fas fa-yen-sign mb-1 text-lg"></i><span class="text-[9px] font-bold">WALLET</span>
+        </button>
+        <button onclick="switchTab('lists')" class="nav-btn flex flex-col items-center text-stone-400" data-id="lists">
+            <i class="fas fa-shopping-bag mb-1 text-lg"></i><span class="text-[9px] font-bold">LISTS</span>
+        </button>
+    </nav>
+
+    <script>
+        // --- 行程資料 ---
+        const tripData = [
+            { day: "1/17", title: "京都首站", items: ["HARUKA 抵達京都 Check-in", "午餐：麵匠 taka 松", "新風館周邊逛街 (TF, Beams, 201 LAB)", "寺町通、Sousou、高島屋", "18:30 晚餐：YAKINIKU KINOE (已訂位)"] },
+            { day: "1/18", title: "洛北與鴨川", items: ["下鴨神社 / 貴船神社", "午餐：美玉屋糰子、Ambitious Hana 拉麵", "晚餐：Kyo Unawa Honten 鰻魚飯 (20:00止)"] },
+            { day: "1/19", title: "和服體驗", items: ["09:30 麗和服報到", "11:15-12:45 八阪神社拍攝", "午餐：Gion Duck Rice 鴨肉飯", "三年坂二年坂、清水寺、六角 ace"] },
+            { day: "1/20", title: "嵐山與高山", items: ["嵐山散策：Snow peak, 御髮神社", "搭車至高山 Check-in", "晚餐：味藏天國 (飛驒牛)"] },
+            { day: "1/21", title: "合掌村自駕", items: ["宮川朝市：飛驒壽司、蘋果派、布丁", "自駕前往白川鄉合掌村", "落人咖啡館、布丁的家", "晚餐：Japanese Restaurant Bien"] },
+            { day: "1/22", title: "新穗高與名古屋", items: ["06:20 換票 / 07:00 首班巴士", "新穗高纜車 (Klook 憑證見 Gmail)", "移動至名古屋 Check-in", "晚餐：Nishiyama TAXI 串燒"] },
+            { day: "1/23", title: "名古屋市區", items: ["12:00 燒肉 馬喰一代 (已訂位)", "榮商圈、則武之森、綠洲21", "晚餐：Hitsumabushi Hanaoka 鰻魚飯"] },
+            { day: "1/24", title: "熱田與犬山", items: ["早餐：Bucyo Coffee", "熱田神宮 / 蓬萊軒鰻魚飯", "下午：犬山城散策", "晚餐：麵家獅子丸 / 藥妝補貨"] },
+            { day: "1/25", title: "歸程", items: ["伴手禮最後補貨", "19:40 中部國際機場起飛", "22:15 抵達桃園國際機場"] }
+        ];
+
+        // --- 核心功能 ---
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.replace('text-stone-800', 'text-stone-400');
+                if(btn.dataset.id === id) btn.classList.replace('text-stone-400', 'text-stone-800');
+            });
+            window.scrollTo(0,0);
+        }
+
+        function calculate() {
+            try {
+                const res = eval(document.getElementById('calc-in').value);
+                const rate = document.getElementById('rate').value;
+                document.getElementById('calc-out').innerText = `NT$ ${Math.round(res * rate).toLocaleString()}`;
+            } catch(e) { alert("格式錯誤"); }
+        }
+
+        // --- 藥妝清單功能 ---
+        let tempDrugImg = "";
+        function previewDrugImg(input) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 300;
+                    const scale = max / img.width;
+                    canvas.width = max; canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0,0, canvas.width, canvas.height);
+                    tempDrugImg = canvas.toDataURL('image/jpeg', 0.6);
+                    document.getElementById('drug-label').innerText = "OK";
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function addDrug() {
+            const name = document.getElementById('drug-name').value;
+            if(!name) return;
+            const drugs = JSON.parse(localStorage.getItem('drugs') || '[]');
+            drugs.unshift({ id: Date.now(), name, img: tempDrugImg, bought: false });
+            localStorage.setItem('drugs', JSON.stringify(drugs));
+            document.getElementById('drug-name').value = "";
+            tempDrugImg = ""; document.getElementById('drug-label').innerText = "參考照";
+            renderDrugs();
+        }
+
+        function toggleDrug(id) {
+            let drugs = JSON.parse(localStorage.getItem('drugs') || '[]');
+            drugs = drugs.map(d => d.id === id ? {...d, bought: !d.bought} : d);
+            localStorage.setItem('drugs', JSON.stringify(drugs));
+            renderDrugs();
+        }
+
+        function deleteDrug(id) {
+            let drugs = JSON.parse(localStorage.getItem('drugs') || '[]');
+            drugs = drugs.filter(d => d.id !== id);
+            localStorage.setItem('drugs', JSON.stringify(drugs));
+            renderDrugs();
+        }
+
+        function renderDrugs() {
+            const list = document.getElementById('drug-list');
+            const drugs = JSON.parse(localStorage.getItem('drugs') || '[]');
+            list.innerHTML = drugs.map(d => `
+                <div class="flex items-center gap-3 p-2 bg-stone-50 rounded-xl border border-stone-100 ${d.bought ? 'bought' : ''}">
+                    ${d.img ? `<img src="${d.img}" class="w-12 h-12 object-cover rounded-lg">` : `<div class="w-12 h-12 bg-stone-200 rounded flex items-center justify-center text-[8px]">無圖</div>`}
+                    <span class="flex-1 text-sm font-medium">${d.name}</span>
+                    <button onclick="toggleDrug(${d.id})" class="text-stone-400"><i class="${d.bought ? 'fas fa-check-circle text-green-600' : 'far fa-circle'} text-lg"></i></button>
+                    <button onclick="deleteDrug(${d.id})" class="text-stone-300 ml-1"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        // --- 備忘錄功能 ---
+        function addMemo() {
+            const txt = document.getElementById('memo-in').value;
+            if(!txt) return;
+            const memos = JSON.parse(localStorage.getItem('memos') || '[]');
+            memos.unshift({ id: Date.now(), txt });
+            localStorage.setItem('memos', JSON.stringify(memos));
+            document.getElementById('memo-in').value = "";
+            renderMemos();
+        }
+
+        function renderMemos() {
+            const list = document.getElementById('memo-list');
+            const memos = JSON.parse(localStorage.getItem('memos') || '[]');
+            list.innerHTML = memos.map(m => {
+                const linked = m.txt.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="block mt-2 bg-stone-700 text-white text-[10px] text-center py-1 rounded">開啟連結</a>');
+                return `<div class="muji-card relative text-xs">${linked}<button onclick="deleteMemo(${m.id})" class="absolute top-2 right-2 text-stone-200"><i class="fas fa-times"></i></button></div>`;
+            }).join('');
+        }
+
+        function deleteMemo(id) {
+            let ms = JSON.parse(localStorage.getItem('memos') || '[]');
+            ms = ms.filter(m => m.id !== id);
+            localStorage.setItem('memos', JSON.stringify(ms));
+            renderMemos();
+        }
+
+        // --- 初始化渲染 ---
+        window.onload = () => {
+            // 渲染行程表
+            document.getElementById('daily-itinerary').innerHTML = tripData.map(d => `
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="serif text-[10px] text-stone-400 mb-1">${d.day}</div>
+                    <div class="serif text-lg font-bold mb-3">${d.title}</div>
+                    <div class="space-y-2">
+                        ${d.items.map(i => `<div class="muji-card text-xs leading-relaxed">${i}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            
+            renderDrugs();
+            renderMemos();
+        };
+    </script>
+</body>
+</html>
+
